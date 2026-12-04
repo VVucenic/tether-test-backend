@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "gaxios": "^8.3.3"
+  }
+}
