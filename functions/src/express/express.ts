@@ -10,8 +10,8 @@ app.use("/webhook", webhookRouter);
 
 
 app.get("/ping", (req, res) => {
-    console.log("Ping received");
-    res.status(200).send("pong");
+  console.log("Ping received");
+  res.status(200).send("pong");
 });
 
 export default app;

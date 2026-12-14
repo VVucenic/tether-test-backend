@@ -1,1 +1,7 @@
-{}
+{
+  "projects": {
+    "dev": "wdk-practical-exercise"
+  },
+  "targets": {},
+  "etags": {}
+}

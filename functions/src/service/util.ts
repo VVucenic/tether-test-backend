@@ -1,7 +1,7 @@
-import { request } from "gaxios";
+import {request} from "gaxios";
 import config from "../config";
-import WalletManagerEvm, { WalletAccountEvm } from "@tetherto/wdk-wallet-evm";
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import WalletManagerEvm, {WalletAccountEvm} from "@tetherto/wdk-wallet-evm";
+import {createCipheriv, createDecipheriv, randomBytes} from "node:crypto";
 
 // First 4 bytes of keccak256 of each function signature.
 const SELECTOR = {
@@ -16,8 +16,8 @@ export async function rpc(method: string, params = <any>[]): Promise<any> {
   const response = await request({
     url: config.RPC.ETH_URL,
     method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    headers: {"content-type": "application/json"},
+    body: JSON.stringify({jsonrpc: "2.0", id: 1, method, params}),
   });
   if (response.status !== 200) throw new Error(`RPC HTTP ${response.status}`);
   console.log("RPC response", response.data);
@@ -34,7 +34,7 @@ const address = (a: string) => {
   return word(a);
 };
 export const encode = {
-  register: (coupon: string, units: BigInt) => SELECTOR.register + address(coupon) + word(units.toString(16)),
+  register: (coupon: string, units: bigint) => SELECTOR.register + address(coupon) + word(units.toString(16)),
   claim: (signature: string) => {
     const hex = signature.slice(2);
     // offset, byte length, then the data padded to a multiple of 32 bytes
@@ -44,7 +44,7 @@ export const encode = {
 };
 
 async function read(to: string, data: string): Promise<string> {
-  const result = await rpc("eth_call", [{ to, data }, "latest"]);
+  const result = await rpc("eth_call", [{to, data}, "latest"]);
   if (result === "0x") throw new Error(`No contract answered at ${to}. Check the address and network.`);
   return result;
 }
@@ -60,11 +60,11 @@ export async function openAccount(seed: string) {
     provider: config.RPC.ETH_URL,
     transactionMaxFee: BigInt(10) ** BigInt(16), // refuse fees above 0.01 ETH
   });
-  return { wallet, account: await wallet.getAccount(0) };
+  return {wallet, account: await wallet.getAccount(0)};
 }
 
 export async function send(account: WalletAccountEvm, to: string, data: string) {
-  const { hash } = await account.sendTransaction({ to, value: BigInt(0), data });
+  const {hash} = await account.sendTransaction({to, value: BigInt(0), data});
   for (let i = 0; i < 90; i++) {
     const receipt = await rpc("eth_getTransactionReceipt", [hash]);
     if (receipt) {
@@ -93,7 +93,7 @@ export function decrypt(payload: string): string {
   const tag = buf.subarray(12, 28);
   const data = buf.subarray(28);
 
-  const decipher = createDecipheriv("aes-256-gcm", key, iv, { authTagLength: 16 });
+  const decipher = createDecipheriv("aes-256-gcm", key, iv, {authTagLength: 16});
   decipher.setAuthTag(tag);
 
   return Buffer.concat([decipher.update(data), decipher.final()]).toString("utf8");
