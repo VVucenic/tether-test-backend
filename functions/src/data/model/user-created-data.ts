@@ -1,4 +1,5 @@
 export interface UserCreatedData {
+    encryptedSeed?: string;
     publicAddresses: UserAddressData[]
 }
 
