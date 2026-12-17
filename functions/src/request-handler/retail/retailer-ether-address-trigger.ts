@@ -1,6 +1,6 @@
 import {Request, Response} from "express";
 import {findUserByAddress} from "../../data/database/user";
-import {crateCoupon} from "../../service/create-cupon";
+import {crateCoupon} from "../../service/create-coupon";
 import {getSupportedTokens} from "../../data/database/supported-tokens";
 
 export async function retailerEthereumAddressHandler(req: Request, res: Response): Promise<void> {

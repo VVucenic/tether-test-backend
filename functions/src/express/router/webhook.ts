@@ -1,5 +1,5 @@
 import express from "express";
-import {retailerEthereumAddressHandler} from "../../request-handler/user/retailer-address";
+import { retailerEthereumAddressHandler } from "../../request-handler/retail/retailer-ether-address-trigger";
 
 const router = express.Router();
 

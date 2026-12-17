@@ -1,10 +1,10 @@
 // Owner: node create.mjs <count> <amount>
-import {WalletAccountEvm} from "@tetherto/wdk-wallet-evm";
-import {randomBytes} from "node:crypto";
+import { WalletAccountEvm } from "@tetherto/wdk-wallet-evm";
+import { randomBytes } from "node:crypto";
 import config from "../config";
-import {decrypt, encode, openAccount, send, tokenDecimals} from "./util";
-import {createCoupon, getUserCouponByTransaction} from "../data/database/coupon";
-import {defineSecret} from "firebase-functions/params";
+import { decrypt, encode, openAccount, send, tokenDecimals } from "./util";
+import { createCoupon, getUserCouponByTransaction } from "../data/database/coupon";
+import { defineSecret } from "firebase-functions/params";
 
 export async function crateCoupon(userId: string, amount: string, txHash: string) {
   const contract = config.COUPON.CONTRACT;
@@ -16,7 +16,7 @@ export async function crateCoupon(userId: string, amount: string, txHash: string
 
   const oldCoupon = await getUserCouponByTransaction(userId, txHash);
   if (oldCoupon) {
-    console.log("Coupon for transaction exists", {userId, txHash});
+    console.log("Coupon for transaction exists", { userId, txHash });
     return;
   }
 
@@ -25,7 +25,8 @@ export async function crateCoupon(userId: string, amount: string, txHash: string
     console.log(`Amount is is not formatted correctly: ${amount}`);
     return;
   }
-  const units = BigInt(match[1] + (match[2] ?? "").padEnd(decimals, "0"));
+  const fraction = (match[2] ?? "").slice(0, decimals).padEnd(decimals, "0");
+  const units = BigInt(match[1] + fraction);
   if (units === BigInt(0)) throw new Error("Amount must be above zero");
 
   const seed = defineSecret('SEED_KEY');
@@ -34,7 +35,7 @@ export async function crateCoupon(userId: string, amount: string, txHash: string
     return;
   }
   const decryptedKey = decrypt(seed.value());
-  const {account} = await openAccount(decryptedKey);
+  const { account } = await openAccount(decryptedKey);
   const key = "0x" + randomBytes(32).toString("hex");
   const coupon = await WalletAccountEvm.fromPrivateKey(key).getAddress();
 
